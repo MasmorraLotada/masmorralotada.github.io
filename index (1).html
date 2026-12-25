@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Masmorra Lotada: ache o seu monstro</title>
+<meta name="claude:search" content="Página de busca da série de Instagram Masmorra Lotada, uma masmorra de pixel art cheia de monstros. A pessoa digita o @ do Instagram e vê o monstro desenhado para ela, com nome e número. Visual escuro de masmorra com letras de videogame antigo e monstros em pixel art.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+:root{--bg:#150f22;--panel:#231a38;--line:#3b2d5c;--text:#f3ecff;--muted:#b3a7d1;--green:#7ddf64;--gold:#f5c542;--warn:#ff9f7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.px{font-family:"Press Start 2P",ui-monospace,monospace;letter-spacing:0}
+main{max-width:640px;margin:0 auto;padding:28px 16px 40px}
+a{color:var(--green)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{text-align:center;margin-bottom:22px}
+.tag{color:var(--gold);font-size:11px;margin:0 0 10px}
+h1{font-size:22px;line-height:1.35;margin:0 0 12px;color:var(--green)}
+.sub{margin:0;color:var(--muted)}
+.count{display:inline-block;margin-top:12px;padding:4px 10px;border:2px solid var(--line);color:var(--gold);font-size:10px}
+</style>
+<header>
+  <p class="tag px">MASMORRA LOTADA</p>
+  <h1 class="px">Ache o seu monstro</h1>
+  <p class="sub">Digite o seu @ do Instagram e veja quem você é na masmorra.</p>
+  <span class="count px" id="count" aria-live="polite">carregando...</span>
+</header>
+
+<style>
+.search{display:flex;gap:8px;margin-bottom:6px}
+.search input{flex:1;min-width:0;padding:14px 14px;font-size:18px;color:var(--text);background:var(--panel);border:3px solid var(--line);border-radius:0}
+.search input::placeholder{color:#8478a6}
+.search button{padding:0 18px;font-size:11px;color:#14220f;background:var(--green);border:3px solid #4fa63a;border-radius:0;cursor:pointer}
+.search button:active{transform:translateY(2px)}
+.hint{margin:0 0 22px;font-size:14px;color:var(--muted)}
+label.vh{position:absolute;left:-9999px}
+</style>
+<label class="vh" for="q">Seu @ do Instagram</label>
+<div class="search">
+  <input id="q" type="search" placeholder="@seuusuario" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="search">
+  <button id="go" class="px" type="button">BUSCAR</button>
+</div>
+<p class="hint">Pode colar o link do perfil também. Com ou sem @ funciona.</p>
+
+<style>
+.card{background:var(--panel);border:3px solid var(--line);padding:16px;margin-bottom:16px;text-align:center}
+.stage{min-height:150px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;background:radial-gradient(ellipse at 50% 85%,#35264f 0,transparent 70%)}
+.stage canvas{image-rendering:pixelated;max-width:100%;height:auto}
+.who{font-size:12px;color:var(--gold);margin:0 0 8px;word-break:break-all}
+.mon{font-size:20px;font-weight:700;margin:0 0 4px}
+.nm{margin:0 0 8px;color:var(--muted)}
+.num{display:inline-block;padding:3px 8px;border:2px solid var(--line);font-size:9px;color:var(--green)}
+.msg{padding:18px 16px;border:3px dashed var(--line);color:var(--muted);text-align:center}
+.msg strong{color:var(--warn)}
+.maybe{font-size:11px;color:var(--gold);margin:0 0 12px}
+.wip{margin:10px 0 8px;color:var(--muted);font-size:14px}
+</style>
+<section id="out" aria-live="polite">
+  <div class="msg">Digite o seu @ ali em cima para começar.</div>
+</section>
+
+<style>
+footer{margin-top:28px;text-align:center;font-size:13px;color:var(--muted)}
+</style>
+<footer>
+  <p>Elenco até o Dia 6. O seu monstro pode evoluir nos próximos vídeos.</p>
+  <p>Série <a href="https://www.instagram.com/masmorralotada/">@masmorralotada</a> no Instagram</p>
+</footer>
+
+</main>
+
+<script>
+(function(){
+  var DATA=[], atlas=new Image(), atlasOk=false, pending=null;
+  var $=function(i){return document.getElementById(i)};
+  var out=$('out'), q=$('q');
+
+  function plain(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+  function norm(s){
+    s=String(s||'').trim().toLowerCase();
+    s=s.replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/[?#].*$/,'').replace(/\/+$/,'');
+    return s.replace(/^@+/,'').replace(/\s+/g,'');
+  }
+  function msg(html){out.innerHTML='';var d=document.createElement('div');d.className='msg';d.innerHTML=html;out.appendChild(d)}
+
+  function drawSprite(cv,r){
+    var s=Math.max(1,Math.min(Math.floor(260/r.w),Math.floor(150/r.ht),8));
+    cv.width=r.w*s; cv.height=r.ht*s;
+    var c=cv.getContext('2d'); c.imageSmoothingEnabled=false;
+    c.drawImage(atlas,r.x,r.y,r.w,r.ht,0,0,r.w*s,r.ht*s);
+    cv.setAttribute('role','img');
+    cv.setAttribute('aria-label','Desenho em pixel art: '+r.m);
+  }
+  var EGG=[
+    '................',
+    '.....oooooo.....',
+    '...ooobbbbooo...',
+    '..obbhhbbbbbbo..',
+    '.obbhbbbbbbbbbo.',
+    '.obbbbbqqqqbbbo.',
+    'obbbbbqbbbbqbbbo',
+    'obbbbbbbbbqbbbbo',
+    'obbbbbbbbqbbbbbo',
+    'obbbbbbbqbbbbbbo',
+    'obbbbbbbqbbbbbbo',
+    'obbbbbbbbbbbbbbo',
+    'obbbbbbbqbbbbbbo',
+    '.obbbbbbbbbbbbo.',
+    '..ooobbbbbbooo..',
+    '....oooooooo....'];
+  var EGGC={o:'#5b4a8c',b:'#3a2c5e',h:'#6d5aa8',q:'#f5c542'};
+  function drawEgg(cv){
+    var s=8; cv.width=16*s; cv.height=16*s;
+    var c=cv.getContext('2d'); c.imageSmoothingEnabled=false;
+    for(var y=0;y<16;y++)for(var x=0;x<16;x++){
+      var k=EGG[y].charAt(x); if(k==='.') continue;
+      c.fillStyle=EGGC[k]; c.fillRect(x*s,y*s,s,s);
+    }
+    cv.setAttribute('role','img');
+    cv.setAttribute('aria-label','Ovo misterioso: o monstro ainda está sendo desenhado');
+  }
+  function card(r){
+    var d=document.createElement('article'); d.className='card';
+    var st=document.createElement('div'); st.className='stage';
+    var cv=document.createElement('canvas'); st.appendChild(cv); d.appendChild(st);
+    var w=document.createElement('p'); w.className='who px';
+    w.textContent='@'+r.h; d.appendChild(w);
+    var m=document.createElement('p'); m.className='mon'; m.textContent=r.m.charAt(0).toUpperCase()+r.m.slice(1); d.appendChild(m);
+    if(r.p){var wp=document.createElement('p'); wp.className='wip'; wp.textContent='Você já está na masmorra! O seu monstro ainda está sendo desenhado e aparece aqui assim que sair em um vídeo.'; d.appendChild(wp)}
+    if(r.nome){var n=document.createElement('p'); n.className='nm'; n.textContent='Nome: '+r.nome; d.appendChild(n)}
+    var u=document.createElement('span'); u.className='num px'; u.textContent='MONSTRO Nº '+r.n; d.appendChild(u);
+    out.appendChild(d);
+    if(r.p) drawEgg(cv); else drawSprite(cv,r);
+  }
+  function find(k){
+    var exact=DATA.filter(function(r){
+      var h=r.h.toLowerCase();
+      if(h===k) return true;
+      if(h.slice(-1)==='\u2026') return k.indexOf(h.slice(0,-1))===0;
+      return false;
+    });
+    if(exact.length) return {exact:exact};
+    var pk=plain(k);
+    var part=DATA.filter(function(r){return r.h.toLowerCase().indexOf(k)>-1 || (r.nome && plain(r.nome)===pk)}).slice(0,8);
+    return {part:part};
+  }
+  function run(){
+    var k=norm(q.value);
+    if(!DATA.length){pending=true;return}
+    if(k.length<2){msg('Digite o seu @ ali em cima para começar.');return}
+    var f=find(k);
+    out.innerHTML='';
+    if(f.exact){f.exact.forEach(card);return}
+    if(f.part.length){
+      var p=document.createElement('p'); p.className='maybe px'; p.textContent='SERÁ QUE É UM DESTES?'; out.appendChild(p);
+      f.part.forEach(card); return;
+    }
+    msg('<strong>Não achei esse @ ainda.</strong><br>Confere se digitou certinho. Se você entrou há pouco, o seu monstro pode chegar nos próximos vídeos.');
+  }
+  atlas.onload=function(){atlasOk=true; if(q.value) run()};
+  atlas.src='atlas.png';
+  q.addEventListener('input',run);
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();run();q.blur()}});
+  $('go').addEventListener('click',run);
+  fetch('data.json').then(function(r){return r.json()}).then(function(j){
+    DATA=j; $('count').textContent=j.length+' MONSTROS NA MASMORRA';
+    if(q.value||pending) run();
+  }).catch(function(){
+    $('count').textContent='';
+    msg('<strong>Não consegui carregar a lista agora.</strong><br>Tenta de novo daqui a pouco.');
+  });
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
